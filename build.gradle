@@ -16,13 +16,19 @@ repositories {
 }
 
 dependencies {
+    implementation 'org.springframework:spring-webmvc:6.2.8'
+    implementation('org.thymeleaf:thymeleaf-spring6:3.1.3.RELEASE') {
+        // WildFly сам предоставляет SLF4J всем приложениям
+        exclude group: 'org.slf4j'
+    }
     compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
 }
 
 war {
-    archiveFileName = 'lab3.war'
+    archiveFileName = 'lab4.war'
 }
