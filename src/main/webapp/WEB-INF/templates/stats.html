@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика точек</title>
+    <link rel="stylesheet" th:href="@{/static/style.css}" href="../../static/style.css">
+</head>
+<body>
+
+<table id="header">
+    <tbody>
+    <tr><td><h1>Статистика загруженных точек</h1></td></tr>
+    </tbody>
+</table>
+
+<nav class="nav">
+    <span class="nav-current">Статистика</span>
+    <a th:href="@{/main}" href="#">Проверка точек</a>
+</nav>
+
+<table class="panel stats-panel">
+    <tbody>
+    <tr>
+        <td>
+            <p class="section-title">Общая статистика</p>
+            <table class="results-table stats-table">
+                <tbody>
+                <tr>
+                    <th>Всего точек</th>
+                    <td th:text="${total}">0</td>
+                </tr>
+                <tr>
+                    <th>Попаданий</th>
+                    <td class="hit-yes" th:text="${hits}">0</td>
+                </tr>
+                <tr>
+                    <th>Промахов</th>
+                    <td class="hit-no" th:text="${misses}">0</td>
+                </tr>
+                <tr>
+                    <th>Последняя очистка</th>
+                    <td th:text="${lastCleared} ?: 'ещё не выполнялась'">ещё не выполнялась</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <button type="button" id="clear-button" class="danger">Очистить все точки</button>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div id="confirm-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <p class="section-title" id="confirm-title">Очистить состояние?</p>
+        <p>Все проверенные точки будут удалены у всех пользователей. Это действие нельзя отменить.</p>
+        <form th:action="@{/clear}" method="post" class="modal-actions">
+            <button type="button" id="cancel-button" class="secondary">Отмена</button>
+            <button type="submit" class="danger">Очистить</button>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/static/modal.js}" src="../../static/modal.js"></script>
+</body>
+</html>

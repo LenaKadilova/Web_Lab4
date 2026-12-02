@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Лабораторная работа №4</title>
+    <link rel="stylesheet" th:href="@{/static/style.css}" href="../../static/style.css">
+</head>
+<body>
+
+<table id="header">
+    <tbody>
+    <tr><td><h1>Лабораторная работа №4</h1></td></tr>
+    <tr><td class="header-row">Студент: Кадилова Елена Владимировна</td></tr>
+    <tr><td class="header-row">Группа: Веб-пр (P3215) 1.8</td></tr>
+    <tr><td class="header-row">Вариант: 577</td></tr>
+    </tbody>
+</table>
+
+<nav class="nav">
+    <a th:href="@{/}" href="#">Статистика</a>
+    <span class="nav-current">Проверка точек</span>
+</nav>
+
+<table id="layout">
+    <tbody>
+    <tr>
+        <td style="width:420px;">
+            <table class="panel">
+                <tbody>
+                <tr>
+                    <td>
+                        <p class="section-title">Область (кликните, чтобы проверить точку)</p>
+                        <canvas id="plane" width="400" height="400"></canvas>
+                        <div class="error-text" id="canvas-error"></div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </td>
+        <td>
+            <table class="panel">
+                <tbody>
+                <tr>
+                    <td>
+                        <p class="section-title">Проверка точки</p>
+
+                        <p class="server-error" th:if="${error}" th:text="${error}">Ошибка</p>
+
+                        <form id="point-form" th:action="@{/main}" method="post" novalidate>
+                            <table class="form-table">
+                                <tbody>
+                                <tr>
+                                    <td class="label-cell">X:</td>
+                                    <td id="x-group">
+                                        <label class="choice" th:each="xv : ${xValues}">
+                                            <input type="radio" name="x" th:value="${xv}"
+                                                   th:checked="${xv == formX}">
+                                            <span th:text="${xv}">0</span>
+                                        </label>
+                                    </td>
+                                </tr>
+                                <tr><td></td><td class="error-text" id="x-error"></td></tr>
+                                <tr>
+                                    <td class="label-cell"><label for="y-input">Y (-3 ... 3):</label></td>
+                                    <td><input type="text" id="y-input" name="y" maxlength="30"
+                                               th:value="${formY}" placeholder="например, 1.5" autocomplete="off"></td>
+                                </tr>
+                                <tr><td></td><td class="error-text" id="y-error"></td></tr>
+                                <tr>
+                                    <td class="label-cell">R:</td>
+                                    <td id="r-group">
+                                        <label class="choice" th:each="rv : ${rValues}">
+                                            <input type="checkbox" name="r" th:value="${rv}"
+                                                   th:checked="${rv == lastR}">
+                                            <span th:text="${rv}">1</span>
+                                        </label>
+                                    </td>
+                                </tr>
+                                <tr><td></td><td class="error-text" id="r-error"></td></tr>
+                                <tr>
+                                    <td colspan="2"><button type="submit">Проверить</button></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </form>
+
+                        <form id="canvas-form" th:action="@{/main}" method="post" hidden>
+                            <input type="hidden" name="x">
+                            <input type="hidden" name="y">
+                            <input type="hidden" name="r">
+                            <input type="hidden" name="source" value="canvas">
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <table class="panel" style="margin-top:14px;">
+                <tbody>
+                <tr>
+                    <td>
+                        <p class="section-title">Результаты проверок</p>
+                        <table class="results-table">
+                            <thead>
+                            <tr>
+                                <th>X</th>
+                                <th>Y</th>
+                                <th>R</th>
+                                <th>Результат</th>
+                                <th>Текущее время</th>
+                                <th>Время работы, мкс</th>
+                            </tr>
+                            </thead>
+                            <tbody id="results-body">
+                            <tr th:if="${#lists.isEmpty(results)}">
+                                <td colspan="6">Проверок пока не было</td>
+                            </tr>
+                            <tr th:each="res : ${results}"
+                                th:data-x="${res.x}" th:data-y="${res.y}"
+                                th:data-r="${res.r}" th:data-hit="${res.hit}">
+                                <td th:text="${res.x}">0</td>
+                                <td th:text="${res.y}">0</td>
+                                <td th:text="${res.r}">1</td>
+                                <td th:class="${res.hit} ? 'hit-yes' : 'hit-no'"
+                                    th:text="${res.hit} ? 'Попадание' : 'Мимо'">Мимо</td>
+                                <td th:text="${res.currentTime}">00.00.0000 00:00:00</td>
+                                <td th:text="${res.execTimeMicros}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script th:src="@{/static/graph.js}" src="../../static/graph.js"></script>
+<script th:src="@{/static/form.js}" src="../../static/form.js"></script>
+</body>
+</html>
