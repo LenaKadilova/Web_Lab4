@@ -6,13 +6,14 @@ import java.util.regex.Pattern;
 
 public final class Validator {
 
-    public static final List<String> X_VALUES = List.of("-4", "-3", "-2", "-1", "0", "1", "2", "3", "4");
-    public static final List<String> R_VALUES = List.of("1", "1.5", "2", "2.5", "3");
+    public static final List<String> Y_VALUES = List.of("-4", "-3", "-2", "-1", "0", "1", "2", "3", "4");
 
-    private static final BigDecimal X_MIN = new BigDecimal("-4");
-    private static final BigDecimal X_MAX = new BigDecimal("4");
-    private static final BigDecimal Y_MIN = new BigDecimal("-3");
-    private static final BigDecimal Y_MAX = new BigDecimal("3");
+    private static final BigDecimal X_MIN = new BigDecimal("-5");
+    private static final BigDecimal X_MAX = new BigDecimal("3");
+    private static final BigDecimal Y_MIN = new BigDecimal("-4");
+    private static final BigDecimal Y_MAX = new BigDecimal("4");
+    private static final BigDecimal R_MIN = new BigDecimal("2");
+    private static final BigDecimal R_MAX = new BigDecimal("5");
 
     private static final Pattern NUMBER = Pattern.compile("^-?\\d{1,10}(\\.\\d{1,20})?$");
 
@@ -33,28 +34,28 @@ public final class Validator {
         boolean fromCanvas = "canvas".equals(source);
 
         BigDecimal x = parse(single(xs, "X"), "X");
-        if (fromCanvas) {
-            if (x.compareTo(X_MIN) < 0 || x.compareTo(X_MAX) > 0) {
-                throw new ValidationException("X должен быть в [-4; 4]");
-            }
-        } else if (!contains(X_VALUES, x)) {
-            throw new ValidationException("X должен быть одним из: " + String.join(", ", X_VALUES));
+        if (x.compareTo(X_MIN) <= 0 || x.compareTo(X_MAX) >= 0) {
+            throw new ValidationException("X должен быть в интервале (-5; 3)");
         }
 
         BigDecimal y = parse(single(ys, "Y"), "Y");
-        if (y.compareTo(Y_MIN) <= 0 || y.compareTo(Y_MAX) >= 0) {
-            throw new ValidationException("Y должен быть в интервале (-3; 3)");
+        if (fromCanvas) {
+            if (y.compareTo(Y_MIN) < 0 || y.compareTo(Y_MAX) > 0) {
+                throw new ValidationException("Y должен быть в [-4; 4]");
+            }
+        } else if (!contains(Y_VALUES, y)) {
+            throw new ValidationException("Y должен быть одним из: " + String.join(", ", Y_VALUES));
         }
 
         BigDecimal r = parse(single(rs, "R"), "R");
-        if (!contains(R_VALUES, r)) {
-            throw new ValidationException("R должен быть одним из: " + String.join(", ", R_VALUES));
+        if (r.compareTo(R_MIN) <= 0 || r.compareTo(R_MAX) >= 0) {
+            throw new ValidationException("R должен быть в интервале (2; 5)");
         }
 
         return new Point(x, y, r, fromCanvas);
     }
 
-        public static String format(BigDecimal value) {
+    public static String format(BigDecimal value) {
         if (value.signum() == 0) {
             return "0";
         }

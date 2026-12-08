@@ -12,7 +12,7 @@
     <tr><td><h1>Лабораторная работа №4</h1></td></tr>
     <tr><td class="header-row">Студент: Кадилова Елена Владимировна</td></tr>
     <tr><td class="header-row">Группа: Веб-пр (P3215) 1.8</td></tr>
-    <tr><td class="header-row">Вариант: 577</td></tr>
+    <tr><td class="header-row">Вариант: 678</td></tr>
     </tbody>
 </table>
 
@@ -50,31 +50,26 @@
                             <table class="form-table">
                                 <tbody>
                                 <tr>
-                                    <td class="label-cell">X:</td>
-                                    <td id="x-group">
-                                        <label class="choice" th:each="xv : ${xValues}">
-                                            <input type="radio" name="x" th:value="${xv}"
-                                                   th:checked="${xv == formX}">
-                                            <span th:text="${xv}">0</span>
-                                        </label>
-                                    </td>
+                                    <td class="label-cell"><label for="x-input">X (-5 ... 3):</label></td>
+                                    <td><input type="text" id="x-input" name="x" maxlength="30"
+                                               th:value="${formX}" placeholder="например, -2.5" autocomplete="off"></td>
                                 </tr>
                                 <tr><td></td><td class="error-text" id="x-error"></td></tr>
                                 <tr>
-                                    <td class="label-cell"><label for="y-input">Y (-3 ... 3):</label></td>
-                                    <td><input type="text" id="y-input" name="y" maxlength="30"
-                                               th:value="${formY}" placeholder="например, 1.5" autocomplete="off"></td>
+                                    <td class="label-cell">Y:</td>
+                                    <td id="y-group">
+                                        <label class="choice" th:each="yv : ${yValues}">
+                                            <input type="checkbox" name="y" th:value="${yv}"
+                                                   th:checked="${yv == formY}">
+                                            <span th:text="${yv}">0</span>
+                                        </label>
+                                    </td>
                                 </tr>
                                 <tr><td></td><td class="error-text" id="y-error"></td></tr>
                                 <tr>
-                                    <td class="label-cell">R:</td>
-                                    <td id="r-group">
-                                        <label class="choice" th:each="rv : ${rValues}">
-                                            <input type="checkbox" name="r" th:value="${rv}"
-                                                   th:checked="${rv == lastR}">
-                                            <span th:text="${rv}">1</span>
-                                        </label>
-                                    </td>
+                                    <td class="label-cell"><label for="r-input">R (2 ... 5):</label></td>
+                                    <td><input type="text" id="r-input" name="r" maxlength="30"
+                                               th:value="${lastR}" placeholder="например, 3" autocomplete="off"></td>
                                 </tr>
                                 <tr><td></td><td class="error-text" id="r-error"></td></tr>
                                 <tr>

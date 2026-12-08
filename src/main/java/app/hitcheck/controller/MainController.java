@@ -11,15 +11,20 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.WebUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Controller
 public class MainController {
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
     private static final String LAST_R_ATTR = "lastR";
+    private static final String RESULTS_ATTR = "results";
+    private static final String EPOCH_ATTR = "resultsEpoch";
 
     private final ResultStorage storage;
 
@@ -29,9 +34,8 @@ public class MainController {
 
     @GetMapping("/main")
     public String page(Model model, HttpSession session) {
-        model.addAttribute("xValues", Validator.X_VALUES);
-        model.addAttribute("rValues", Validator.R_VALUES);
-        model.addAttribute("results", storage.getResults());
+        model.addAttribute("yValues", Validator.Y_VALUES);
+        model.addAttribute("results", sessionResults(session));
         model.addAttribute("lastR", session.getAttribute(LAST_R_ATTR));
         return "main";
     }
@@ -62,11 +66,12 @@ public class MainController {
         long execNanos = System.nanoTime() - start;
 
         Result result = new Result(
-                Validator.format(point.x()),
-                point.y().toPlainString(),
+                point.x().toPlainString(),
+                Validator.format(point.y()),
                 Validator.format(point.r()),
                 hit, point.fromCanvas(), now, execNanos);
         storage.add(result);
+        sessionResults(session).add(0, result);
 
         session.setAttribute(LAST_R_ATTR, result.getR());
         if (!point.fromCanvas()) {
@@ -74,6 +79,20 @@ public class MainController {
             redirect.addFlashAttribute("formY", result.getY());
         }
         return "redirect:/main";
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Result> sessionResults(HttpSession session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
+            List<Result> results = (List<Result>) session.getAttribute(RESULTS_ATTR);
+            Long epoch = (Long) session.getAttribute(EPOCH_ATTR);
+            if (results == null || epoch == null || epoch != storage.getEpoch()) {
+                results = new CopyOnWriteArrayList<>();
+                session.setAttribute(RESULTS_ATTR, results);
+                session.setAttribute(EPOCH_ATTR, storage.getEpoch());
+            }
+            return results;
+        }
     }
 
     private static String first(String[] values) {

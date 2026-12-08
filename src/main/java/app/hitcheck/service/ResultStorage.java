@@ -17,6 +17,7 @@ public class ResultStorage {
 
     private final ServletContext servletContext;
     private volatile LocalDateTime lastCleared;
+    private volatile long epoch;
 
     public ResultStorage(ServletContext servletContext) {
         this.servletContext = servletContext;
@@ -47,6 +48,11 @@ public class ResultStorage {
     public synchronized void clear() {
         getResults().clear();
         lastCleared = LocalDateTime.now();
+        epoch++;
+    }
+
+    public long getEpoch() {
+        return epoch;
     }
 
     public String getLastCleared() {

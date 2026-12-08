@@ -1,8 +1,8 @@
 window.Graph = (function () {
     'use strict';
 
-    const RANGE = 4.5;
-    const NOMINAL_R = 3;
+    const RANGE = 5.5;
+    const NOMINAL_R = 4;
 
     function create(canvas) {
         const ctx = canvas.getContext('2d');
@@ -39,12 +39,12 @@ window.Graph = (function () {
                 ctx.stroke();
             }
 
-            polygon([[0, 0], [R / 2, 0], [R / 2, R], [0, R]]);
+            polygon([[0, 0], [R, 0], [R, -R], [0, -R]]);
             polygon([[0, 0], [-R / 2, 0], [0, -R]]);
 
             ctx.beginPath();
             ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, R * scale, 0, Math.PI / 2, false);
+            ctx.arc(cx, cy, R / 2 * scale, Math.PI, 1.5 * Math.PI, false);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
